@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="kpi_queries.sql" readonly="0" foreign_keys="0" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="845"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="clean_task6" custom_title="0" dock_id="1" table="4,11:mainclean_task6"/><dock_state state="000000ff00000000fd00000001000000020000022b000002aefc0100000001fb000000160064006f0063006b00420072006f007700730065003101000000000000022b0000012400ffffff0000022b0000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings><table schema="main" name="clean_task6" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_" freeze_columns="0"><sort/><column_widths><column index="1" value="87"/><column index="2" value="85"/><column index="3" value="70"/><column index="4" value="38"/><column index="5" value="117"/><column index="6" value="29"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table></browse_table_settings></tab_browse><tab_sql><sql name="kpi_queries">CREATE TABLE applications (
+    application_id INTEGER,
+    created_at TEXT,
+    status TEXT,
+    score INTEGER,
+    program TEXT,
+    age INTEGER
+);
+
+
+
+-- KPI yoxlayaq
+select status, count(*) as application_count
+from clean_task6
+group by status;
+
+-- Acceptance Rate yoxlayaq
+select  count(*) as total_applications,
+count(case when status=&quot;ACCEPTED&quot; then 1 end) as accepted_count,
+count(case when status=&quot;ACCEPTED&quot; then 1 end)*100 /
+count(*) as acceptance_rate
+from clean_task6;
+
+
+--statuslara gore muraciet sayi
+select status,
+count(*) as application_count
+from clean_task6
+group by status;
+
+
+--orta bal hesablanmasi
+SELECT
+avg(score) as average_score
+from clean_task6;
+
+
+-- en yuksek bal
+SELECT
+max(score) as highest_score
+from clean_task6;
+
+
+--redd edilen namizedlerin faizi
+SELECT count(*) as total_applications,
+count(case when status=&quot;REJECTED&quot; then 1 end) as rejected_count,
+count(case when status=&quot;REJECTED&quot; then 1 end) * 100 /
+count(*) as rejected_rate
+from clean_task6;
+
+
+
+--zaman analizi
+select 
+strftime(&quot;%Y-%m&quot;, created_at) as month,
+count(*) as application_count
+from clean_task6
+group by month
+order by month;
+
+
+--programlar uzre istiqametler
+select program,
+count(*) as application_count
+from clean_task6
+group by program
+order by application_count DESC;
+
+
+
+--proqramlar uzre qebul faizi
+select program,
+count(*) as total_applications,
+count(case when status=&quot;ACCEPTED&quot; then 1 end) as accepted_count,
+count(case when status=&quot;ACCEPTED&quot; then 1 end)*100/
+count(*) as acceptance_rate
+from clean_task6
+group by program;
+
+
+
+
+--tekrar melumatlarin yoxlanilmasi
+select application_id,
+count(*) as duplicate_count
+from clean_task6
+group by application_id
+having count(*) &gt; 1;
+
+
+
+-- tarixi bos olan datalari tapmaq
+select *
+from clean_task6
+where created_at is null;
+
+
+
+
+
+-- Istisna hallarin analizi
+--1. bali yuksek olub redd alan muracietler
+select *
+from clean_task6
+where score&gt;=90
+and status=&quot;REJECTED&quot;;
+
+
+--2.tarixi olmayan muracietler
+select *
+from clean_task6
+where created_at is null;</sql><current_tab id="0"/></tab_sql></sqlb_project>
